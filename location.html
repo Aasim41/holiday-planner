@@ -17,13 +17,30 @@
   <body class="inner-page">
     <header class="header scrolled">
       <div class="nav-container">
-        <a href="index.html" class="logo" style="display:flex; align-items:center;"><img src="/images/logo.png" alt="Holiday Planner" style="height: 50px;"></a>
-        <nav class="nav-links">
-          <a href="index.html#destinations" class="nav-item">Destinations</a>
-          <a href="index.html#services" class="nav-item">Services</a>
-          <a href="index.html#process" class="nav-item">Process</a>
+        <a href="index.html" class="logo" style="display:flex; align-items:center;"><img src="/images/logo.png?v=2" alt="Holiday Planner" style="height: 50px;"></a>
+        <nav class="wrap nav-animated">
+          <input type="radio" name="nav" id="rd-1" class="rd-1" checked onclick="window.location.href='index.html#destinations'">
+          <label for="rd-1" class="label"><span>Destinations</span></label>
+
+          <input type="radio" name="nav" id="rd-2" class="rd-2" onclick="window.location.href='index.html#services'">
+          <label for="rd-2" class="label"><span>Services</span></label>
+
+          <input type="radio" name="nav" id="rd-process" class="rd-process" onclick="window.location.href='index.html#process'">
+          <label for="rd-process" class="label"><span>Process</span></label>
+
+          <input type="radio" name="nav" id="rd-3" class="rd-3" onclick="window.location.href='index.html#tours'">
+          <label for="rd-3" class="label"><span>Tours</span></label>
+
+          <input type="radio" name="nav" id="rd-4" class="rd-4" onclick="window.location.href='index.html#testimonials'">
+          <label for="rd-4" class="label"><span>Stories</span></label>
+
+          <input type="radio" name="nav" id="rd-about" class="rd-about" onclick="window.location.href='index.html#about'">
+          <label for="rd-about" class="label"><span>About</span></label>
+
+          <div class="slidebar"></div>
+          <div class="bar"></div>
         </nav>
-        <button class="btn btn-primary nav-btn book-btn">Plan Trip</button>
+        <a href="inquiry.html" class="btn btn-primary nav-btn book-btn" style="text-decoration:none;"><span>Plan Trip</span></a>
         <button class="menu-toggle" aria-label="Toggle Menu">
           <span></span><span></span><span></span>
         </button>

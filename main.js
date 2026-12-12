@@ -39,9 +39,10 @@ function initLoader() {
 function initNavigation() {
   const header = document.querySelector('.header');
   const menuToggle = document.querySelector('.menu-toggle');
-  const navLinksContainer = document.querySelector('.nav-animated');
+  const navLinksContainer = document.querySelector('.nav-animated') || document.querySelector('.nav-links');
+  const isInnerPage = document.body.classList.contains('inner-page');
 
-  const sections = document.querySelectorAll('section');
+  const sections = document.querySelectorAll('main > section[id]');
   const navRadios = {
     'destinations': document.getElementById('rd-1'),
     'services': document.getElementById('rd-2'),
@@ -51,14 +52,22 @@ function initNavigation() {
     'about': document.getElementById('rd-about')
   };
 
+  if (!isInnerPage && navRadios['destinations'] && !document.querySelector('.nav-animated input:checked')) {
+    navRadios['destinations'].checked = true;
+  }
+
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) header.classList.add('scrolled');
-    else if (!document.body.classList.contains('inner-page')) header.classList.remove('scrolled');
-    
+    if (header) {
+      if (window.scrollY > 50 || isInnerPage) header.classList.add('scrolled');
+      else header.classList.remove('scrolled');
+    }
+
+    if (isInnerPage || sections.length === 0) return;
+
     let current = '';
     sections.forEach(section => {
       const sectionTop = section.offsetTop;
-      if (scrollY >= (sectionTop - 300)) {
+      if (window.scrollY >= (sectionTop - 300)) {
         current = section.getAttribute('id');
       }
     });
@@ -72,11 +81,13 @@ function initNavigation() {
     }
   });
 
-  menuToggle.addEventListener('click', () => {
-    menuToggle.classList.toggle('active');
-    navLinksContainer.classList.toggle('active');
-    document.body.classList.toggle('modal-open');
-  });
+  if (menuToggle && navLinksContainer) {
+    menuToggle.addEventListener('click', () => {
+      menuToggle.classList.toggle('active');
+      navLinksContainer.classList.toggle('active');
+      document.body.classList.toggle('modal-open');
+    });
+  }
 
 
 
@@ -378,6 +389,9 @@ function initModals() {
           if (inquiryModal) closeModal(inquiryModal);
           showToast("Success! We have received your details and will contact you soon.");
           form.reset();
+          if (form.id === 'multiStepForm' && typeof window.prevStep === 'function') {
+            window.prevStep(1);
+          }
         } else {
           showToast("Oops! Something went wrong. Please try again.");
         }
