@@ -253,15 +253,76 @@ function initHomepageFilters() {
   }
 }
 
+function updateDynamicSEO({ title, description, canonicalUrl, imageUrl, schemaObj }) {
+  if (title) document.title = title;
+
+  const setMeta = (selector, attrName, attrVal, content) => {
+    if (!content) return;
+    let el = document.querySelector(selector);
+    if (!el) {
+      el = document.createElement('meta');
+      el.setAttribute(attrName, attrVal);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('content', content);
+  };
+
+  setMeta('meta[name="description"]', 'name', 'description', description);
+  setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+  setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+  setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+  setMeta('meta[property="og:image"]', 'property', 'og:image', imageUrl);
+
+  if (canonicalUrl) {
+    let link = document.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      document.head.appendChild(link);
+    }
+    link.setAttribute('href', canonicalUrl);
+  }
+
+  if (schemaObj) {
+    let script = document.getElementById('dynamicSeoSchema');
+    if (!script) {
+      script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.id = 'dynamicSeoSchema';
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(schemaObj);
+  }
+}
+
 function renderLocationDetails() {
   const locId = getQueryParam('id');
   const location = travelData.destinations.find(d => d.id === locId) || travelData.destinations[0]; // fallback to first
   
-  document.title = `${location.name} - Holiday Planner`;
   document.getElementById('locImage').src = location.img;
+  document.getElementById('locImage').alt = `${location.name} tour package by Holiday Planner Prayagraj`;
   document.getElementById('locTag').textContent = location.tag;
   document.getElementById('locTitle').textContent = location.name;
   document.getElementById('locDesc').textContent = location.desc;
+
+  const absImg = location.img.startsWith('http')
+    ? location.img
+    : `https://holidayplannerprayagraj.in/${location.img.replace(/^\/+/, '')}`;
+  const canonicalUrl = `https://holidayplannerprayagraj.in/location.html?id=${encodeURIComponent(location.id)}`;
+  updateDynamicSEO({
+    title: `${location.name} Tour Package & Custom Itinerary | Holiday Planner Prayagraj`,
+    description: `${location.name} (${location.tag}) package ${location.price || ''} · ${location.duration || ''}. ${location.desc}`.slice(0, 158),
+    canonicalUrl,
+    imageUrl: absImg,
+    schemaObj: {
+      '@context': 'https://schema.org',
+      '@type': 'TouristDestination',
+      name: location.name,
+      description: location.desc,
+      image: absImg,
+      url: canonicalUrl
+    }
+  });
   
   // Pre-fill inquiry form
   const inquiryText = document.getElementById('inquiryText');
@@ -270,17 +331,42 @@ function renderLocationDetails() {
 
 function renderServiceDetails() {
   const srvType = getQueryParam('type');
-  const service = travelData.services[srvType] || travelData.services['flights'];
-  document.title = `${service.title} - Holiday Planner`;
+  const serviceKey = travelData.services[srvType] ? srvType : 'flights';
+  const service = travelData.services[serviceKey];
   
   if (service.heroImg) {
     document.getElementById('srvHeroContainer').style.display = 'block';
     document.getElementById('srvHero').src = service.heroImg;
+    document.getElementById('srvHero').alt = `${service.title} service by Holiday Planner Prayagraj`;
   }
   
   document.getElementById('srvIcon').textContent = service.icon;
   document.getElementById('srvTitle').textContent = service.title;
   document.getElementById('srvDesc').textContent = service.desc;
+
+  const canonicalUrl = `https://holidayplannerprayagraj.in/service.html?type=${encodeURIComponent(serviceKey)}`;
+  const absImg = service.heroImg
+    ? `https://holidayplannerprayagraj.in/${service.heroImg.replace(/^\/+/, '')}`
+    : 'https://holidayplannerprayagraj.in/images/hero_slide_1.png';
+  updateDynamicSEO({
+    title: `${service.title} in Prayagraj & Worldwide | Holiday Planner`,
+    description: `${service.title}: ${service.desc}`.slice(0, 158),
+    canonicalUrl,
+    imageUrl: absImg,
+    schemaObj: {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      serviceType: service.title,
+      description: service.desc,
+      provider: {
+        '@type': 'TravelAgency',
+        name: 'Holiday Planner',
+        telephone: '+91-9454838266',
+        url: 'https://holidayplannerprayagraj.in/'
+      },
+      url: canonicalUrl
+    }
+  });
   
   const perksContainer = document.getElementById('srvPerks');
   if(perksContainer) {
